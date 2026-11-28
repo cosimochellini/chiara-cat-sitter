@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Contatti } from './Contatti'
@@ -94,7 +94,7 @@ describe('Contatti', () => {
   })
 
   it('submits the extra cat names in the payload', async () => {
-    const fetchMock = vi.fn(async () => ({ json: async () => ({ success: true }) }))
+    const fetchMock = vi.fn(async () => ({ ok: true, json: async () => ({ success: true }) }))
     vi.stubGlobal('fetch', fetchMock)
     const user = userEvent.setup()
 
@@ -126,7 +126,7 @@ describe('Contatti', () => {
   })
 
   it('re-indexes the payload contiguously after removing a middle cat', async () => {
-    const fetchMock = vi.fn(async () => ({ json: async () => ({ success: true }) }))
+    const fetchMock = vi.fn(async () => ({ ok: true, json: async () => ({ success: true }) }))
     vi.stubGlobal('fetch', fetchMock)
     const user = userEvent.setup()
 
@@ -188,12 +188,16 @@ describe('Contatti', () => {
     const sendingBtn = await screen.findByRole('button', { name: 'Invio… 🐾' })
     expect(sendingBtn).toBeDisabled()
 
-    resolveFetch({ json: async () => ({ success: true }) })
+    // Un secondo submit (es. Invio da tastiera) non riparte mentre è in volo.
+    fireEvent.submit(sendingBtn.closest('form')!)
+    expect(fetchMock).toHaveBeenCalledOnce()
+
+    resolveFetch({ ok: true, json: async () => ({ success: true }) })
     expect(await screen.findByText('Miao ricevuto!')).toBeVisible()
   })
 
   it('shows the success panel on a successful submission and can reset to the form', async () => {
-    const fetchMock = vi.fn(async () => ({ json: async () => ({ success: true }) }))
+    const fetchMock = vi.fn(async () => ({ ok: true, json: async () => ({ success: true }) }))
     vi.stubGlobal('fetch', fetchMock)
     const user = userEvent.setup()
 
@@ -220,7 +224,7 @@ describe('Contatti', () => {
   })
 
   it('shows the error state when Web3Forms reports failure', async () => {
-    const fetchMock = vi.fn(async () => ({ json: async () => ({ success: false }) }))
+    const fetchMock = vi.fn(async () => ({ ok: true, json: async () => ({ success: false }) }))
     vi.stubGlobal('fetch', fetchMock)
     const user = userEvent.setup()
 
@@ -229,6 +233,20 @@ describe('Contatti', () => {
     await user.click(screen.getByRole('button', { name: 'Inviami il messaggio 🐾' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('il miao non è partito')
+  })
+
+  it('shows the error state on an HTTP error without reading the body', async () => {
+    const json = vi.fn(async () => ({ success: true }))
+    const fetchMock = vi.fn(async () => ({ ok: false, json }))
+    vi.stubGlobal('fetch', fetchMock)
+    const user = userEvent.setup()
+
+    render(<Contatti />)
+    await fillForm(user)
+    await user.click(screen.getByRole('button', { name: 'Inviami il messaggio 🐾' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('il miao non è partito')
+    expect(json).not.toHaveBeenCalled()
   })
 
   it('shows the error state when the request throws', async () => {

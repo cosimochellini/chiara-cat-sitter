@@ -55,8 +55,12 @@ function ContactForm() {
     }
   }, [extraCats])
 
+  const submitting = status === 'sending'
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    // Un secondo submit (doppio Invio) mentre la richiesta è in volo non riparte.
+    if (submitting) return
 
     // Letta al submit (non a livello di modulo) così è testabile via vi.stubEnv.
     const accessKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY
@@ -84,8 +88,9 @@ function ContactForm() {
         // Evita che una connessione appesa lasci il form bloccato su "Invio…".
         signal: AbortSignal.timeout(15000),
       })
-      const data = await response.json()
-      setStatus(data.success ? 'success' : 'error')
+      // Su 4xx/5xx fetch non rigetta: senza ok il body non vale come successo.
+      const data = response.ok ? await response.json() : null
+      setStatus(data?.success ? 'success' : 'error')
     } catch {
       setStatus('error')
     }
@@ -121,8 +126,6 @@ function ContactForm() {
       </div>
     )
   }
-
-  const sending = status === 'sending'
 
   return (
     <form className={styles.form} onSubmit={handleSubmit}>
@@ -216,9 +219,9 @@ function ContactForm() {
         type="submit"
         className={styles.submitBtn}
         onMouseEnter={purr}
-        disabled={sending}
+        disabled={submitting}
       >
-        {sending ? 'Invio… 🐾' : 'Inviami il messaggio 🐾'}
+        {submitting ? 'Invio… 🐾' : 'Inviami il messaggio 🐾'}
       </button>
 
       {status === 'error' && (

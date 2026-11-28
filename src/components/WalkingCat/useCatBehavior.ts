@@ -89,6 +89,7 @@ export function useCatBehavior() {
   const reduced = useReducedMotion()
   const celebrateRef = useRef<(() => void) | null>(null)
 
+  // eslint-disable-next-line react-doctor/effect-needs-cleanup -- falso positivo: `later` registra ogni timer nel Set `timers`, che il cleanup svuota con `clearTimers()`.
   useEffect(() => {
     const walker = walkerRef.current
     const cat = catRef.current
@@ -162,8 +163,10 @@ export function useCatBehavior() {
     }
 
     const spawnHearts = () => {
-      const burst: Heart[] = Array.from({ length: 7 }, () => ({
-        id: ++heartSeq,
+      const firstId = heartSeq + 1
+      heartSeq += 7
+      const burst: Heart[] = Array.from({ length: 7 }, (_, i) => ({
+        id: firstId + i,
         dx: Math.round(-46 + Math.random() * 92),
         dy: Math.round(-50 - Math.random() * 42),
         rot: Math.round(-26 + Math.random() * 52),

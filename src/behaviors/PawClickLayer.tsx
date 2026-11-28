@@ -8,6 +8,7 @@ const IGNORE_SELECTOR = 'a,button,input,textarea,select,label,[data-mascotte]'
 
 /** Fa comparire una zampetta a ogni click nella pagina (fuori dai controlli). */
 export function PawClickLayer() {
+  // eslint-disable-next-line react-doctor/effect-needs-cleanup -- falso positivo: i timer stanno nel Set `timers`, svuotato dal cleanup.
   useEffect(() => {
     if (!animations.zampetteAlClick) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
