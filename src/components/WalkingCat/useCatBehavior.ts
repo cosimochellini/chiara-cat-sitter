@@ -89,6 +89,7 @@ export function useCatBehavior() {
   const reduced = useReducedMotion()
   const celebrateRef = useRef<(() => void) | null>(null)
 
+  // eslint-disable-next-line react-doctor/effect-needs-cleanup -- falso positivo: `later` registra ogni timer nel Set `timers`, che il cleanup svuota con `clearTimers()`.
   useEffect(() => {
     const walker = walkerRef.current
     const cat = catRef.current
