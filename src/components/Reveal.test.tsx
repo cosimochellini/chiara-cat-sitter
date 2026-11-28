@@ -60,7 +60,7 @@ describe('Reveal', () => {
 
     instances[0].trigger([{ isIntersecting: true, target: el }])
     expect(el.style.opacity).toBe('1')
-    expect(el.style.transform).toBe('translateY(0)')
+    expect(el.style.transform).toBe('translateY(0px)')
     expect(instances[0].unobserve).toHaveBeenCalledOnce()
   })
 

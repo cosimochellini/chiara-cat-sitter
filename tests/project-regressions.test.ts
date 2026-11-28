@@ -3,7 +3,7 @@ import { access, readFile } from 'node:fs/promises'
 import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
-const PNPM_PIN = 'pnpm@11.14.0'
+const PNPM_PIN = 'pnpm@12.22.0'
 const SITE_HOST = 'chiara-cat-sitter.netlify.app'
 
 const readProjectFile = (path: string) =>
@@ -25,7 +25,7 @@ describe('project regressions (static source guards)', () => {
 
     expect(packageJson.packageManager).toBe(PNPM_PIN)
     expect(packageJson.engines.node).toBe('>=24.11.0 <25')
-    expect(nvmrc.trim()).toBe('24.18.0')
+    expect(nvmrc.trim()).toBe('24.22.3')
   })
 
   it('keeps the pnpm supply-chain protections enabled', async () => {

@@ -18,8 +18,8 @@ web app.
 
 ## Requisiti
 
-- **Node 24.18.0** (vedi `.nvmrc`: `nvm install && nvm use`)
-- **pnpm 11.14.0 standalone**, fissato in `package.json`
+- **Node 24.22.3** (vedi `.nvmrc`: `nvm install && nvm use`)
+- **pnpm 12.22.0 standalone**, fissato in `package.json`
 
 ## Variabili d'ambiente
 
